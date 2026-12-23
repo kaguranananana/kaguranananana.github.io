@@ -37,5 +37,8 @@
     "eslint-plugin-astro": "^1.7.0",
     "prettier": "^3.9.8",
     "prettier-plugin-astro": "^0.14.1"
+  },
+  "overrides": {
+    "@emnapi/runtime": "2.0.0-beta.3"
   }
 }
