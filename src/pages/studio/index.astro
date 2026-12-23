@@ -1,0 +1,382 @@
+---
+import { Font } from 'astro:assets'
+
+import { ThemeProvider } from 'astro-pure/components/basic'
+import { Icon } from 'astro-pure/user'
+
+import '@/assets/styles/global.css'
+import '@/assets/styles/app.css'
+---
+
+<!doctype html>
+<html lang='zh-CN'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover' />
+    <meta name='robots' content='noindex, nofollow' />
+    <title>Studio · Tulip</title>
+    <link rel='icon' type='image/svg+xml' href='/favicon/tulip.svg' />
+    <Font cssVariable='--font-satoshi' preload={[{ subset: 'latin', style: 'normal' }]} />
+    <link
+      rel='stylesheet'
+      href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap'
+    />
+    <ThemeProvider />
+  </head>
+
+  <body data-pagefind-ignore class='bg-background text-foreground min-h-[100dvh]'>
+    <div class='fixed top-0 inset-x-0 z-50 h-[2px] bg-primary' aria-hidden='true'></div>
+
+    {/* Lock Screen */}
+    <section
+      id='studio-lock'
+      class='mx-auto flex min-h-[100dvh] max-w-[26rem] flex-col justify-center px-6 py-12'
+    >
+      <div class='flex flex-col gap-y-6 rounded-xl border border-border bg-card p-6 sm:p-7'>
+        <div class='flex items-center justify-between'>
+          <div class='flex items-center gap-2.5'>
+            <span class='inline-block size-2 rounded-full bg-primary'></span>
+            <h1 class='font-editorial text-xl font-semibold tracking-tight'>Tulip Studio</h1>
+          </div>
+          <a href='/' class='text-xs text-muted-foreground hover:text-primary'>返回站点</a>
+        </div>
+
+        <form id='token-form' class='flex flex-col gap-y-4'>
+          <input
+            id='token-input'
+            type='password'
+            autocomplete='off'
+            placeholder='粘贴 GitHub Fine-grained Token (github_pat_...)'
+            class='w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60'
+            required
+          />
+
+          <p id='token-error' class='hidden text-xs text-red-500'></p>
+
+          <button
+            id='connect-btn'
+            type='submit'
+            class='w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer'
+          >
+            连接仓库
+          </button>
+        </form>
+
+        <div class='flex flex-col gap-y-1.5 border-t border-border pt-4 text-xs text-muted-foreground leading-relaxed'>
+          <a
+            href='https://github.com/settings/personal-access-tokens/new'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='text-primary hover:underline underline-offset-4 w-fit'
+          >
+            前往 GitHub 创建 Fine-grained Token ↗
+          </a>
+          <p>Repository access 仅选 <code class='font-mono-num'>kaguranananana.github.io</code>，权限勾选 <code class='font-mono-num'>Contents: Read and write</code>（可选 <code class='font-mono-num'>Actions: Read-only</code> 查看部署状态）。Token 仅保存在当前浏览器本地。</p>
+        </div>
+      </div>
+    </section>
+
+    {/* Authenticated Studio Workspace */}
+    <div id='studio-app' class='hidden mx-auto max-w-[76rem] px-4 sm:px-6 pb-16'>
+      <header class='sticky top-0 z-40 -mx-4 px-4 sm:-mx-6 sm:px-6 py-3.5 bg-background/90 backdrop-blur-md border-b border-border flex flex-wrap items-center justify-between gap-3'>
+        <div class='flex items-center gap-5'>
+          <a href='/' class='inline-flex items-center gap-2 text-foreground hover:text-primary'>
+            <span class='inline-block size-2 rounded-full bg-primary'></span>
+            <span class='font-editorial text-base font-semibold'>Tulip</span>
+          </a>
+
+          <nav class='flex items-center gap-1 text-sm'>
+            <button type='button' data-tab-btn='thoughts' class='px-2.5 py-1 rounded-md cursor-pointer'>
+              Thoughts
+            </button>
+            <button type='button' data-tab-btn='blog' class='px-2.5 py-1 rounded-md cursor-pointer'>
+              Blog
+            </button>
+            <button type='button' data-tab-btn='about' class='px-2.5 py-1 rounded-md cursor-pointer'>
+              About
+            </button>
+            <button type='button' data-tab-btn='projects' class='px-2.5 py-1 rounded-md cursor-pointer'>
+              Projects
+            </button>
+          </nav>
+        </div>
+
+        <div class='flex items-center gap-3 text-xs'>
+          <a
+            id='deploy-status'
+            href='https://github.com/kaguranananana/kaguranananana.github.io/actions'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='hidden inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-muted-foreground hover:text-foreground'
+          >
+            <span data-dot class='inline-block size-2 rounded-full bg-emerald-500'></span>
+            <span data-label>已上线</span>
+          </a>
+
+          <button
+            id='studio-theme-btn'
+            type='button'
+            aria-label='切换主题'
+            class='inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer'
+          >
+            <Icon name='moon' class='size-4' />
+          </button>
+
+          <button
+            id='logout-btn'
+            type='button'
+            class='text-muted-foreground hover:text-foreground cursor-pointer'
+          >
+            退出
+          </button>
+        </div>
+      </header>
+
+      {/* Panel: Thoughts */}
+      <main data-tab-panel='thoughts' class='mx-auto max-w-[46rem] pt-8 flex flex-col gap-y-8'>
+        <section class='flex flex-col gap-y-3 rounded-lg border border-border bg-card p-4 sm:p-5'>
+          <textarea
+            id='thought-body'
+            rows='4'
+            placeholder='写点此刻的想法…（支持 Markdown、粘贴或拖拽图片，⌘/Ctrl + Enter 发布）'
+            class='w-full resize-y bg-transparent text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none'
+          ></textarea>
+
+          <div class='grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-border/60'>
+            <input
+              id='thought-title'
+              type='text'
+              placeholder='标题（可选）'
+              class='rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground'
+            />
+            <input
+              id='thought-tags'
+              type='text'
+              placeholder='标签，逗号分隔（可选）'
+              class='rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground'
+            />
+            <input
+              id='thought-source'
+              type='text'
+              placeholder='来源，如 X / 小红书（可选）'
+              class='rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground'
+            />
+          </div>
+
+          <div class='flex items-center justify-between pt-1'>
+            <div>
+              <input id='thought-file-input' type='file' accept='image/*' class='hidden' />
+              <button
+                id='thought-upload-btn'
+                type='button'
+                class='text-xs text-muted-foreground hover:text-primary cursor-pointer'
+              >
+                插入图片
+              </button>
+            </div>
+
+            <div class='flex items-center gap-2'>
+              <button
+                id='thought-cancel'
+                type='button'
+                class='hidden rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer'
+              >
+                取消编辑
+              </button>
+              <button
+                id='thought-submit'
+                type='button'
+                class='rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer'
+              >
+                发布随想
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id='thought-list' class='flex flex-col gap-y-3'></section>
+      </main>
+
+      {/* Panel: Blog */}
+      <main data-tab-panel='blog' class='hidden pt-6 grid grid-cols-1 lg:grid-cols-[15rem_1fr] gap-6 items-start'>
+        <aside class='flex flex-col gap-y-2 rounded-lg border border-border bg-card p-3'>
+          <button
+            id='blog-new-btn'
+            type='button'
+            class='w-full rounded-md border border-border bg-background px-3 py-2 text-xs font-medium text-foreground hover:border-primary/50 hover:text-primary cursor-pointer'
+          >
+            + 新建文章
+          </button>
+          <div id='blog-list' class='flex flex-col gap-y-1 max-h-[65vh] overflow-y-auto'></div>
+        </aside>
+
+        <section class='flex flex-col gap-y-4 min-w-0'>
+          <div class='flex flex-col gap-y-3 rounded-lg border border-border bg-card p-4 sm:p-5'>
+            <input
+              id='blog-title'
+              type='text'
+              placeholder='文章标题'
+              class='w-full bg-transparent font-editorial text-xl sm:text-2xl font-semibold text-foreground placeholder:text-muted-foreground/50 focus:outline-none'
+            />
+
+            <input
+              id='blog-desc'
+              type='text'
+              placeholder='一句话摘要（用于列表与分享卡片）'
+              class='w-full bg-transparent text-sm text-muted-foreground placeholder:text-muted-foreground/50 focus:outline-none'
+            />
+
+            <div class='flex flex-wrap items-center gap-3 pt-2 border-t border-border/60 text-xs'>
+              <input
+                id='blog-date'
+                type='date'
+                class='rounded-md border border-border bg-background px-2.5 py-1 text-xs font-mono-num text-foreground'
+              />
+              <input
+                id='blog-tags'
+                type='text'
+                placeholder='标签，逗号分隔'
+                class='flex-1 min-w-[10rem] rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground'
+              />
+              <label class='inline-flex items-center gap-1.5 text-muted-foreground cursor-pointer'>
+                <input id='blog-pin' type='checkbox' class='accent-primary' />
+                <span>置顶</span>
+              </label>
+              <label class='inline-flex items-center gap-1.5 text-muted-foreground cursor-pointer'>
+                <input id='blog-draft' type='checkbox' class='accent-primary' />
+                <span>草稿</span>
+              </label>
+            </div>
+          </div>
+
+          <div class='flex flex-wrap items-center justify-between gap-2 text-xs'>
+            <div class='inline-flex rounded-md border border-border bg-card p-0.5'>
+              <button type='button' data-blog-mode='edit' class='px-2.5 py-1 rounded cursor-pointer'>
+                编辑
+              </button>
+              <button type='button' data-blog-mode='split' class='px-2.5 py-1 rounded cursor-pointer'>
+                分屏
+              </button>
+              <button type='button' data-blog-mode='preview' class='px-2.5 py-1 rounded cursor-pointer'>
+                预览
+              </button>
+            </div>
+
+            <div class='flex items-center gap-2'>
+              <input id='blog-file-input' type='file' accept='image/*' class='hidden' />
+              <button
+                id='blog-upload-btn'
+                type='button'
+                class='rounded-md border border-border bg-card px-3 py-1.5 text-muted-foreground hover:text-primary cursor-pointer'
+              >
+                插入图片
+              </button>
+              <button
+                id='blog-delete-btn'
+                type='button'
+                class='hidden rounded-md border border-border bg-card px-3 py-1.5 text-muted-foreground hover:text-red-500 cursor-pointer'
+              >
+                删除
+              </button>
+              <button
+                id='blog-save-btn'
+                type='button'
+                class='rounded-md bg-primary px-4 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer'
+              >
+                发布文章
+              </button>
+            </div>
+          </div>
+
+          <div id='blog-editor-wrap' class='grid gap-4'>
+            <textarea
+              id='blog-body'
+              rows='22'
+              placeholder='使用 Markdown 写作，可直接粘贴或拖拽图片，⌘/Ctrl + S 保存发布…'
+              class='w-full min-h-[28rem] rounded-lg border border-border bg-card p-4 font-mono text-sm leading-relaxed text-foreground focus:outline-none focus:border-primary/50'
+            ></textarea>
+            <div
+              id='blog-preview'
+              class='prose max-w-none min-h-[28rem] rounded-lg border border-border bg-card p-5 overflow-y-auto'
+            ></div>
+          </div>
+        </section>
+      </main>
+
+      {/* Panel: About */}
+      <main data-tab-panel='about' class='hidden pt-6 flex flex-col gap-y-4'>
+        <div class='flex items-center justify-between gap-2 text-xs'>
+          <div class='inline-flex rounded-md border border-border bg-card p-0.5'>
+            <button type='button' data-about-mode='edit' class='px-2.5 py-1 rounded cursor-pointer'>
+              编辑
+            </button>
+            <button type='button' data-about-mode='split' class='px-2.5 py-1 rounded cursor-pointer'>
+              分屏
+            </button>
+            <button type='button' data-about-mode='preview' class='px-2.5 py-1 rounded cursor-pointer'>
+              预览
+            </button>
+          </div>
+
+          <button
+            id='about-save-btn'
+            type='button'
+            class='rounded-md bg-primary px-4 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer'
+          >
+            保存 About
+          </button>
+        </div>
+
+        <div id='about-editor-wrap' class='grid gap-4'>
+          <textarea
+            id='about-body'
+            rows='20'
+            class='w-full min-h-[26rem] rounded-lg border border-border bg-card p-4 font-mono text-sm leading-relaxed text-foreground focus:outline-none focus:border-primary/50'
+          ></textarea>
+          <div
+            id='about-preview'
+            class='prose max-w-none min-h-[26rem] rounded-lg border border-border bg-card p-5 overflow-y-auto'
+          ></div>
+        </div>
+      </main>
+
+      {/* Panel: Projects */}
+      <main data-tab-panel='projects' class='hidden mx-auto max-w-[48rem] pt-6 flex flex-col gap-y-4'>
+        <div class='flex items-center justify-between gap-2 text-xs'>
+          <button
+            id='project-add-btn'
+            type='button'
+            class='rounded-md border border-border bg-card px-3 py-1.5 text-foreground hover:border-primary/50 hover:text-primary cursor-pointer'
+          >
+            + 添加项目
+          </button>
+          <button
+            id='projects-save-btn'
+            type='button'
+            class='rounded-md bg-primary px-4 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer'
+          >
+            保存 Projects
+          </button>
+        </div>
+
+        <div id='projects-list' class='flex flex-col gap-y-3'></div>
+      </main>
+    </div>
+
+    {/* Toast */}
+    <div
+      id='studio-toast'
+      class='hidden fixed bottom-6 right-6 z-50 rounded-lg border border-border bg-card px-4 py-2.5 text-xs text-foreground shadow-sm'
+    ></div>
+
+    <script>
+      import { setTheme } from 'astro-pure/utils'
+      import { initStudio } from '@/scripts/studio-app'
+
+      document.getElementById('studio-theme-btn')?.addEventListener('click', () => {
+        setTheme(undefined, true)
+      })
+      initStudio()
+    </script>
+  </body>
+</html>
