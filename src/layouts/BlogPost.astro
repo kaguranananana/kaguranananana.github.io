@@ -1,0 +1,151 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+
+import 'katex/dist/katex.min.css'
+
+import { MediumZoom } from 'astro-pure/advanced'
+import { TOC } from 'astro-pure/components/pages'
+import Giscus from '@/components/Giscus.astro'
+import PageLayout from '@/layouts/ContentLayout.astro'
+import config from '@/site-config'
+
+interface Props {
+  post: CollectionEntry<'blog'>
+  posts: CollectionEntry<'blog'>[]
+  headings: MarkdownHeading[]
+  remarkPluginFrontmatter: Record<string, unknown>
+}
+
+const { post, posts, headings, remarkPluginFrontmatter } = Astro.props
+const { id, data } = post
+const {
+  description,
+  heroImage,
+  publishDate,
+  title,
+  updatedDate,
+  tags,
+  draft: isDraft,
+  comment: enableComment
+} = data
+
+const socialImage = heroImage
+  ? typeof heroImage.src === 'string'
+    ? heroImage.src
+    : heroImage.src.src
+  : config.socialCard
+const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString()
+
+const formatDate = (date: Date) =>
+  date.toISOString().slice(0, 10)
+
+const currentIndex = posts.findIndex((p) => p.id === id)
+const prevPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : undefined
+const nextPost = currentIndex > 0 ? posts[currentIndex - 1] : undefined
+---
+
+<PageLayout
+  meta={{ articleDate, description, ogImage: socialImage, title }}
+  back='/blog'
+  hasSidebar={headings.length > 0}
+>
+  {headings.length > 0 && <TOC {headings} slot='sidebar' />}
+
+  <header slot='header' class='flex flex-col gap-y-4 pb-6 border-b border-border'>
+    {
+      heroImage && (
+        <Image
+          alt={heroImage.alt || title}
+          class='w-full rounded-lg border border-border object-cover max-h-[24rem]'
+          fetchpriority='high'
+          loading='eager'
+          {...heroImage}
+        />
+      )
+    }
+
+    <div
+      data-pagefind-ignore
+      class='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono-num'
+    >
+      <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>
+      {
+        updatedDate && (
+          <time datetime={updatedDate.toISOString()}>更新于 {formatDate(updatedDate)}</time>
+        )
+      }
+      {remarkPluginFrontmatter.minutesRead && <span>{remarkPluginFrontmatter.minutesRead}</span>}
+      {isDraft && <span class='text-red-500'>Draft</span>}
+    </div>
+
+    <h1 class='font-editorial text-2xl sm:text-[2rem] font-semibold leading-snug tracking-tight text-foreground'>
+      {title}
+    </h1>
+
+    {
+      tags.length > 0 && (
+        <ul class='flex flex-wrap gap-2 pt-1'>
+          {tags.map((tag) => (
+            <li>
+              <a
+                href={`/tags/${tag}`}
+                data-pagefind-filter='tag'
+                class='inline-block rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground hover:text-primary transition-colors'
+              >
+                #{tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </header>
+
+  <slot />
+
+  <Fragment slot='bottom'>
+    {
+      (prevPost || nextPost) && (
+        <nav
+          aria-label='Article navigation'
+          class='grid grid-cols-1 sm:grid-cols-2 gap-4 pt-8 border-t border-border text-sm'
+        >
+          <div>
+            {prevPost && (
+              <a
+                href={`/blog/${prevPost.id}`}
+                data-astro-prefetch
+                class='group flex flex-col gap-1'
+              >
+                <span class='text-xs text-muted-foreground'>上一篇</span>
+                <span class='font-medium text-foreground group-hover:text-primary transition-colors'>
+                  {prevPost.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+          <div class='sm:text-end'>
+            {nextPost && (
+              <a
+                href={`/blog/${nextPost.id}`}
+                data-astro-prefetch
+                class='group flex flex-col gap-1 sm:items-end'
+              >
+                <span class='text-xs text-muted-foreground'>下一篇</span>
+                <span class='font-medium text-foreground group-hover:text-primary transition-colors'>
+                  {nextPost.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+
+    {!isDraft && enableComment && <Giscus />}
+  </Fragment>
+</PageLayout>
+
+{config.integ.mediumZoom.enable && <MediumZoom />}

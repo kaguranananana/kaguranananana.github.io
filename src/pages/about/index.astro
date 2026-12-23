@@ -1,0 +1,25 @@
+---
+import { getEntry, render } from 'astro:content'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+
+const aboutEntry = await getEntry('pages', 'about')
+if (!aboutEntry) {
+  throw new Error('Missing src/content/pages/about.md')
+}
+const { Content } = await render(aboutEntry)
+---
+
+<PageLayout meta={{ title: aboutEntry.data.title, description: aboutEntry.data.description }}>
+  <main class='animate flex flex-col gap-y-8'>
+    <header class='pb-4 border-b border-border'>
+      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+        {aboutEntry.data.title}
+      </h1>
+    </header>
+
+    <article data-pagefind-body class='prose max-w-[44rem]'>
+      <Content />
+    </article>
+  </main>
+</PageLayout>

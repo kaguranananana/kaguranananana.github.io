@@ -1,0 +1,24 @@
+---
+import config, { tulip } from '@/site-config'
+---
+
+<footer class='mt-20 pb-8 pt-6 border-t border-border'>
+  <div class='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-muted-foreground'>
+    <span class='font-mono-num'>{config.footer.year} {config.author}</span>
+
+    <nav aria-label='Social links' class='flex flex-wrap items-center gap-x-5 gap-y-2'>
+      {
+        tulip.socials.map((item) => (
+          <a
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer me' : undefined}
+            class='text-muted-foreground hover:text-primary transition-colors'
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</footer>

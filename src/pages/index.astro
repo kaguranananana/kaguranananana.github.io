@@ -1,0 +1,186 @@
+---
+import { render } from 'astro:content'
+
+import { projects } from '@/data/projects'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import config, { tulip } from '@/site-config'
+import { formatDate, formatDateTime, getPublishedPosts, getPublishedThoughts } from '@/utils/content'
+
+const recentPosts = (await getPublishedPosts()).slice(0, 5)
+const recentThoughtsRaw = (await getPublishedThoughts()).slice(0, 3)
+const recentThoughts = await Promise.all(
+  recentThoughtsRaw.map(async (entry) => ({
+    entry,
+    rendered: await render(entry)
+  }))
+)
+const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
+---
+
+<PageLayout meta={{ title: config.title, description: tulip.tagline }}>
+  <main class='flex flex-col gap-y-16'>
+    <section class='animate flex flex-col gap-y-4 pt-2'>
+      <h1 class='font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-foreground'>
+        {config.title}
+      </h1>
+      <p class='text-[15px] sm:text-base leading-relaxed text-muted-foreground max-w-[38rem]'>
+        {tulip.tagline}
+      </p>
+      <div class='flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm'>
+        {
+          tulip.socials.map((item) => (
+            <a
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer me' : undefined}
+              class='text-muted-foreground hover:text-primary transition-colors'
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      recentPosts.length > 0 && (
+        <section class='animate flex flex-col gap-y-4'>
+          <div class='flex items-baseline justify-between'>
+            <h2 class='font-editorial text-xl font-semibold tracking-tight text-foreground'>Blog</h2>
+            <a
+              href='/blog'
+              data-astro-prefetch
+              class='text-xs text-muted-foreground hover:text-primary transition-colors'
+            >
+              全部
+            </a>
+          </div>
+
+          <ul class='flex flex-col border-t border-b border-border'>
+            {recentPosts.map((post) => (
+              <li class='border-b border-border last:border-b-0'>
+                <a
+                  href={`/blog/${post.id}`}
+                  data-astro-prefetch
+                  class='group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 py-3.5 transition-colors'
+                >
+                  <span class='text-[15px] font-medium text-foreground group-hover:text-primary transition-colors'>
+                    {post.data.pin && <span class='text-primary me-1.5 text-xs'>置顶</span>}
+                    {post.data.title}
+                  </span>
+                  <time
+                    datetime={post.data.publishDate.toISOString()}
+                    class='font-mono-num text-xs text-muted-foreground shrink-0'
+                  >
+                    {formatDate(post.data.publishDate)}
+                  </time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      recentThoughts.length > 0 && (
+        <section class='animate flex flex-col gap-y-4'>
+          <div class='flex items-baseline justify-between'>
+            <h2 class='font-editorial text-xl font-semibold tracking-tight text-foreground'>
+              Thoughts
+            </h2>
+            <a
+              href='/thoughts'
+              data-astro-prefetch
+              class='text-xs text-muted-foreground hover:text-primary transition-colors'
+            >
+              全部
+            </a>
+          </div>
+
+          <div class='flex flex-col gap-y-3'>
+            {recentThoughts.map(({ entry, rendered: { Content } }) => (
+              <article class='flex flex-col gap-y-2.5 rounded-lg border border-border bg-card px-5 py-4'>
+                {entry.data.title && (
+                  <h3 class='font-editorial text-base font-semibold text-foreground'>
+                    <a
+                      href={`/thoughts/${entry.id}`}
+                      data-astro-prefetch
+                      class='hover:text-primary transition-colors'
+                    >
+                      {entry.data.title}
+                    </a>
+                  </h3>
+                )}
+                <div class='prose prose-sm max-w-none text-[14.5px] leading-relaxed text-foreground/90 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0'>
+                  <Content />
+                </div>
+                <div class='flex items-center justify-between gap-4 pt-1 text-xs text-muted-foreground'>
+                  <div class='flex flex-wrap items-center gap-2'>
+                    {entry.data.tags.map((tag) => (
+                      <span>#{tag}</span>
+                    ))}
+                    {entry.data.source && <span>{entry.data.source}</span>}
+                  </div>
+                  <a
+                    href={`/thoughts/${entry.id}`}
+                    data-astro-prefetch
+                    class='font-mono-num hover:text-primary transition-colors shrink-0'
+                  >
+                    <time datetime={entry.data.publishDate.toISOString()}>
+                      {formatDateTime(entry.data.publishDate)}
+                    </time>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      featuredProjects.length > 0 && (
+        <section class='animate flex flex-col gap-y-4'>
+          <div class='flex items-baseline justify-between'>
+            <h2 class='font-editorial text-xl font-semibold tracking-tight text-foreground'>
+              Projects
+            </h2>
+            <a
+              href='/projects'
+              data-astro-prefetch
+              class='text-xs text-muted-foreground hover:text-primary transition-colors'
+            >
+              全部
+            </a>
+          </div>
+
+          <div class='grid grid-cols-1 sm:grid-cols-2 gap-3.5'>
+            {featuredProjects.map((project) => (
+              <a
+                href={project.links.site || project.links.github || '/projects'}
+                target={project.links.site || project.links.github ? '_blank' : undefined}
+                rel='noopener noreferrer'
+                class='group flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/45'
+              >
+                <div class='flex items-baseline justify-between gap-3'>
+                  <h3 class='font-medium text-[15px] text-foreground group-hover:text-primary transition-colors'>
+                    {project.name}
+                  </h3>
+                  {project.language && (
+                    <span class='font-mono-num text-xs text-muted-foreground shrink-0'>
+                      {project.language}
+                    </span>
+                  )}
+                </div>
+                <p class='text-xs leading-relaxed text-muted-foreground line-clamp-2'>
+                  {project.description}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+</PageLayout>

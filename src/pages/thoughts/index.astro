@@ -1,0 +1,75 @@
+---
+import { render } from 'astro:content'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { formatDateTime, getPublishedThoughts } from '@/utils/content'
+
+const thoughts = await getPublishedThoughts()
+const renderedThoughts = await Promise.all(
+  thoughts.map(async (entry) => ({
+    entry,
+    rendered: await render(entry)
+  }))
+)
+---
+
+<PageLayout meta={{ title: 'Thoughts', description: '日常随想与灵感片段' }}>
+  <main class='animate flex flex-col gap-y-8'>
+    <header class='pb-4 border-b border-border'>
+      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+        Thoughts
+      </h1>
+    </header>
+
+    {
+      renderedThoughts.length === 0 ? (
+        <p class='text-sm text-muted-foreground'>还没有随想。</p>
+      ) : (
+        <div class='flex flex-col gap-y-4'>
+          {renderedThoughts.map(({ entry, rendered: { Content } }) => (
+            <article class='flex flex-col gap-y-3 rounded-lg border border-border bg-card px-5 py-5'>
+              {entry.data.title && (
+                <h2 class='font-editorial text-lg font-semibold leading-snug text-foreground'>
+                  <a
+                    href={`/thoughts/${entry.id}`}
+                    data-astro-prefetch
+                    class='hover:text-primary transition-colors'
+                  >
+                    {entry.data.title}
+                  </a>
+                </h2>
+              )}
+
+              <div class='prose max-w-none text-[15px] leading-relaxed text-foreground/92 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0'>
+                <Content />
+              </div>
+
+              <footer class='flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/60 text-xs text-muted-foreground'>
+                <div class='flex flex-wrap items-center gap-2.5'>
+                  {entry.data.tags.map((tag) => (
+                    <span>#{tag}</span>
+                  ))}
+                  {entry.data.source && (
+                    <span class='rounded bg-muted px-1.5 py-0.5 text-[11px]'>
+                      {entry.data.source}
+                    </span>
+                  )}
+                </div>
+
+                <a
+                  href={`/thoughts/${entry.id}`}
+                  data-astro-prefetch
+                  class='font-mono-num hover:text-primary transition-colors'
+                >
+                  <time datetime={entry.data.publishDate.toISOString()}>
+                    {formatDateTime(entry.data.publishDate)}
+                  </time>
+                </a>
+              </footer>
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </main>
+</PageLayout>

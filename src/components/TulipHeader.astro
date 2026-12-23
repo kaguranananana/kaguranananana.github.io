@@ -1,0 +1,180 @@
+---
+import { Icon } from 'astro-pure/user'
+import config from '@/site-config'
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
+const menu = config.header.menu ?? []
+const isActive = (link: string) => {
+  if (link === '/') return pathname === '/'
+  return pathname === link || pathname.startsWith(`${link}/`)
+}
+---
+
+<header-component
+  class='group sticky top-0 z-40 mb-12 -mx-4 px-4 py-4 sm:-mx-6 sm:px-6 bg-background/90 backdrop-blur-md border-b border-transparent transition-colors'
+>
+  <div class='flex items-center justify-between gap-4'>
+    <a
+      href='/'
+      class='inline-flex items-center gap-2.5 text-foreground hover:text-primary transition-colors'
+      aria-label={config.title}
+    >
+      <span class='inline-block size-2 rounded-full bg-primary'></span>
+      <span class='font-editorial text-lg font-semibold tracking-tight'>{config.title}</span>
+    </a>
+
+    <div class='flex items-center gap-1 sm:gap-2'>
+      <nav aria-label='Main navigation' class='hidden sm:flex items-center gap-1'>
+        {
+          menu.map((item) => {
+            const active = isActive(item.link)
+            return (
+              <a
+                href={item.link}
+                data-astro-prefetch
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'px-3 py-1.5 text-sm rounded-md transition-colors',
+                  active
+                    ? 'text-primary font-medium'
+                    : 'text-muted-foreground hover:text-foreground'
+                ]}
+              >
+                {item.title}
+              </a>
+            )
+          })
+        }
+      </nav>
+
+      <div class='flex items-center gap-1 sm:ms-1 sm:ps-2 sm:border-s border-border'>
+        <a
+          href='/search'
+          title='Search'
+          aria-label='Search'
+          class:list={[
+            'inline-flex size-8 items-center justify-center rounded-md transition-colors',
+            isActive('/search')
+              ? 'text-primary bg-muted'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
+          ]}
+        >
+          <Icon name='search' class='size-[18px]' />
+        </a>
+
+        <button
+          id='toggleDarkMode'
+          type='button'
+          aria-label='切换深浅主题'
+          class='inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer'
+        >
+          <Icon class='system size-[18px]' name='computer' />
+          <Icon class='light hidden size-[18px]' name='sun' />
+          <Icon class='dark hidden size-[18px]' name='moon' />
+        </button>
+
+        <button
+          id='toggleMenu'
+          type='button'
+          aria-label='展开菜单'
+          aria-expanded='false'
+          class='inline-flex sm:hidden size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer'
+        >
+          <Icon class='size-[18px]' name='menu' />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id='mobileNav'
+    class='hidden sm:hidden pt-3 mt-3 border-t border-border'
+  >
+    <div class='flex flex-col gap-1'>
+      {
+        menu.map((item) => {
+          const active = isActive(item.link)
+          return (
+            <a
+              href={item.link}
+              data-astro-prefetch
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'px-2 py-2 text-sm rounded-md transition-colors',
+                active
+                  ? 'text-primary font-medium bg-muted/60'
+                  : 'text-muted-foreground hover:text-foreground'
+              ]}
+            >
+              {item.title}
+            </a>
+          )
+        })
+      }
+    </div>
+  </div>
+</header-component>
+
+<script is:inline>
+  const toggleBtn = document.getElementById('toggleDarkMode')
+  if (toggleBtn) {
+    toggleBtn.dataset.theme = localStorage.getItem('theme') || 'system'
+  }
+</script>
+
+<script>
+  import { setTheme } from 'astro-pure/utils'
+
+  class TulipHeaderComponent extends HTMLElement {
+    connectedCallback() {
+      const updateScrolled = () => {
+        this.classList.toggle('scrolled', window.scrollY > 12)
+      }
+      updateScrolled()
+      window.addEventListener('scroll', updateScrolled, { passive: true })
+
+      const darkModeBtn = this.querySelector('#toggleDarkMode') as HTMLElement | null
+      darkModeBtn?.addEventListener('click', () => {
+        const nextTheme = setTheme(undefined, true)
+        darkModeBtn.dataset.theme = nextTheme
+        document.dispatchEvent(new CustomEvent('tulip-theme-change', { detail: { theme: nextTheme } }))
+      })
+
+      const menuBtn = this.querySelector('#toggleMenu') as HTMLButtonElement | null
+      const mobileNav = this.querySelector('#mobileNav') as HTMLElement | null
+      menuBtn?.addEventListener('click', () => {
+        const expanded = mobileNav?.classList.toggle('hidden') === false
+        menuBtn.setAttribute('aria-expanded', String(expanded))
+      })
+    }
+  }
+
+  if (!customElements.get('header-component')) {
+    customElements.define('header-component', TulipHeaderComponent)
+  }
+</script>
+
+<style>
+  header-component.scrolled {
+    border-bottom-color: hsl(var(--border) / 0.85);
+  }
+
+  #toggleDarkMode {
+    &[data-theme='dark'] {
+      & .system {
+        display: none;
+      }
+      & .dark {
+        display: block;
+      }
+    }
+    &[data-theme='light'] {
+      & .system {
+        display: none;
+      }
+      & .light {
+        display: block;
+      }
+    }
+  }
+</style>

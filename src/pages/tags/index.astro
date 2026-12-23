@@ -1,0 +1,42 @@
+---
+import { getUniqueTagsWithCount } from 'astro-pure/server'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { getPublishedPosts } from '@/utils/content'
+
+const posts = await getPublishedPosts()
+const allTags = getUniqueTagsWithCount(posts)
+---
+
+<PageLayout meta={{ title: 'Tags', description: '全部文章标签' }}>
+  <main class='animate flex flex-col gap-y-8'>
+    <header class='flex items-baseline justify-between gap-4 pb-4 border-b border-border'>
+      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+        Tags
+      </h1>
+      <a href='/blog' data-astro-prefetch class='text-xs text-muted-foreground hover:text-primary'>
+        Blog
+      </a>
+    </header>
+
+    {
+      allTags.length > 0 ? (
+        <ul class='flex flex-wrap gap-2.5'>
+          {allTags.map(([tag, count]) => (
+            <li>
+              <a
+                href={`/tags/${tag}`}
+                data-astro-prefetch
+                class='inline-flex items-baseline gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground hover:border-primary/50 hover:text-primary transition-colors'
+              >
+                <span>#{tag}</span>
+                <span class='font-mono-num text-xs text-muted-foreground'>{count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class='text-sm text-muted-foreground'>还没有标签。</p>
+      )
+    }
+  </main>
+</PageLayout>

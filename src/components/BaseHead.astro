@@ -1,0 +1,75 @@
+---
+import { Font } from 'astro:assets'
+
+import type { SiteMeta } from 'astro-pure/types'
+import config from 'virtual:config'
+
+type Props = SiteMeta
+
+const { articleDate, description, ogImage, title } = Astro.props
+
+const siteTitle =
+  title && title !== config.title ? `${title} ${config.titleDelimiter} ${config.title}` : config.title
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.url).href
+---
+
+<meta charset='utf-8' />
+<meta
+  content='width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover'
+  name='viewport'
+/>
+<meta content='IE=edge' http-equiv='X-UA-Compatible' />
+<title>{siteTitle}</title>
+
+<link rel='icon' type='image/svg+xml' href='/favicon/tulip.svg' />
+<link rel='alternate icon' type='image/x-icon' href='/favicon/favicon.ico' />
+<link rel='apple-touch-icon' sizes='180x180' href='/favicon/apple-touch-icon.png' />
+
+<Font cssVariable='--font-satoshi' preload={[{ subset: 'latin', style: 'normal' }]} />
+<link rel='preconnect' href='https://fonts.googleapis.com' />
+<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
+<link
+  rel='stylesheet'
+  href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap'
+/>
+
+<link rel='canonical' href={canonicalURL} />
+
+<meta content={siteTitle} name='title' />
+<meta content={description} name='description' />
+<meta content={config.author} name='author' />
+<meta name='color-scheme' content='light dark' />
+<meta name='theme-color' content='#F7F8FA' media='(prefers-color-scheme: light)' />
+<meta name='theme-color' content='#0E131D' media='(prefers-color-scheme: dark)' />
+
+<meta content={articleDate ? 'article' : 'website'} property='og:type' />
+<meta content={title || config.title} property='og:title' />
+<meta content={description} property='og:description' />
+<meta content={canonicalURL} property='og:url' />
+<meta content={config.title} property='og:site_name' />
+<meta content={config.locale.attrs} property='og:locale' />
+<meta content={socialImageURL} property='og:image' />
+{
+  articleDate && (
+    <>
+      <meta content={config.author} property='article:author' />
+      <meta content={articleDate} property='article:published_time' />
+    </>
+  )
+}
+
+<meta content='summary_large_image' property='twitter:card' />
+<meta content={canonicalURL} property='twitter:url' />
+<meta content={title || config.title} property='twitter:title' />
+<meta content={description} property='twitter:description' />
+<meta content={socialImageURL} property='twitter:image' />
+
+<link href='/sitemap-index.xml' rel='sitemap' />
+<link
+  rel='alternate'
+  type='application/rss+xml'
+  title={config.title}
+  href={new URL('rss.xml', Astro.site)}
+/>
+<meta content={Astro.generator} name='generator' />

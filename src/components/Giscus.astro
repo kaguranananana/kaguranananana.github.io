@@ -1,0 +1,61 @@
+---
+import { tulip } from '@/site-config'
+
+const giscus = tulip.giscus
+const enabled = giscus.enable && Boolean(giscus.repo && giscus.repoId && giscus.categoryId)
+---
+
+{
+  enabled && (
+    <section class='mt-12 pt-8 border-t border-border' aria-label='Comments'>
+      <div
+        id='giscus-container'
+        data-repo={giscus.repo}
+        data-repo-id={giscus.repoId}
+        data-category={giscus.category}
+        data-category-id={giscus.categoryId}
+        data-mapping={giscus.mapping || 'pathname'}
+        data-lang={giscus.lang || 'zh-CN'}
+      />
+    </section>
+  )
+}
+
+<script>
+  function resolveGiscusTheme() {
+    return document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light'
+  }
+
+  function mountGiscus() {
+    const container = document.getElementById('giscus-container')
+    if (!container || container.querySelector('script')) return
+
+    const script = document.createElement('script')
+    script.src = 'https://giscus.app/client.js'
+    script.async = true
+    script.crossOrigin = 'anonymous'
+    script.setAttribute('data-repo', container.dataset.repo || '')
+    script.setAttribute('data-repo-id', container.dataset.repoId || '')
+    script.setAttribute('data-category', container.dataset.category || '')
+    script.setAttribute('data-category-id', container.dataset.categoryId || '')
+    script.setAttribute('data-mapping', container.dataset.mapping || 'pathname')
+    script.setAttribute('data-strict', '0')
+    script.setAttribute('data-reactions-enabled', '1')
+    script.setAttribute('data-emit-metadata', '0')
+    script.setAttribute('data-input-position', 'top')
+    script.setAttribute('data-theme', resolveGiscusTheme())
+    script.setAttribute('data-lang', container.dataset.lang || 'zh-CN')
+    container.appendChild(script)
+  }
+
+  function syncGiscusTheme() {
+    const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+    iframe?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: resolveGiscusTheme() } } },
+      'https://giscus.app'
+    )
+  }
+
+  mountGiscus()
+  document.addEventListener('tulip-theme-change', () => setTimeout(syncGiscusTheme, 30))
+</script>

@@ -1,0 +1,83 @@
+/* Tulip — Editorial Slate & Cobalt */
+:root {
+  --primary: 223 60% 42%;
+  --foreground: 220 27% 11%;
+  --muted-foreground: 217 13% 41%;
+  --background: 220 23% 98%;
+  --muted: 218 33% 95%;
+  --card: 0 0% 100%;
+
+  --border: 220 25% 90%;
+  --input: 220 24% 91%;
+  --ring: 223 60% 42%;
+  --radius: 0.5rem;
+
+  --font-serif-editorial: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', Georgia,
+    'Times New Roman', serif;
+  --font-sans-tulip: var(--font-satoshi), -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono-tulip: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.dark {
+  --primary: 221 100% 75%;
+  --foreground: 219 41% 94%;
+  --muted-foreground: 218 16% 62%;
+  --background: 220 35% 8%;
+  --muted: 219 33% 15%;
+  --card: 219 33% 12%;
+
+  --border: 219 31% 20%;
+  --input: 219 31% 18%;
+  --ring: 221 100% 75%;
+}
+
+:root {
+  --un-default-border-color: hsl(var(--border) / 1);
+}
+
+html {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans-tulip);
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.font-editorial {
+  font-family: var(--font-serif-editorial);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono-tulip);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: hsl(var(--primary) / 0.16);
+  color: hsl(var(--foreground));
+}
+
+a {
+  transition: color 0.18s ease;
+  &:hover {
+    color: hsl(var(--primary) / var(--un-text-opacity, 1));
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid hsl(var(--primary) / 0.65);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}

@@ -1,0 +1,27 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+import { TOC } from 'astro-pure/components/pages'
+import PageLayout from '@/layouts/ContentLayout.astro'
+
+interface Props {
+  title: string
+  description?: string
+  headings?: MarkdownHeading[]
+  back?: string
+}
+
+const { title, description, headings = [], back = '/', ...props } = Astro.props
+---
+
+<PageLayout meta={{ title, description }} {back} hasSidebar={headings.length > 0} {...props}>
+  {headings.length > 0 && <TOC {headings} slot='sidebar' />}
+
+  <header slot='header' class='pb-4 border-b border-border'>
+    <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+      {title}
+    </h1>
+  </header>
+
+  <slot />
+</PageLayout>

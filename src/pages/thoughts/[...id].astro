@@ -1,0 +1,64 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+
+import Giscus from '@/components/Giscus.astro'
+import PageLayout from '@/layouts/ContentLayout.astro'
+import { formatDateTime, getPublishedThoughts } from '@/utils/content'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const thoughts = await getPublishedThoughts()
+  return thoughts.map((thought) => ({
+    params: { id: thought.id },
+    props: { thought }
+  }))
+}
+
+interface Props {
+  thought: CollectionEntry<'thoughts'>
+}
+
+const { thought } = Astro.props
+const { Content } = await render(thought)
+const displayTitle = thought.data.title || formatDateTime(thought.data.publishDate)
+---
+
+<PageLayout
+  meta={{
+    title: displayTitle,
+    articleDate: thought.data.publishDate.toISOString()
+  }}
+  back='/thoughts'
+>
+  <header slot='header' class='flex flex-col gap-y-3 pb-5 border-b border-border'>
+    <div
+      data-pagefind-ignore
+      class='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'
+    >
+      <time datetime={thought.data.publishDate.toISOString()} class='font-mono-num'>
+        {formatDateTime(thought.data.publishDate)}
+      </time>
+      {
+        thought.data.source && (
+          <span class='rounded bg-muted px-1.5 py-0.5 text-[11px]'>{thought.data.source}</span>
+        )
+      }
+      {thought.data.tags.map((tag) => <span>#{tag}</span>)}
+    </div>
+
+    {
+      thought.data.title && (
+        <h1 class='font-editorial text-2xl sm:text-3xl font-semibold leading-snug tracking-tight text-foreground'>
+          {thought.data.title}
+        </h1>
+      )
+    }
+  </header>
+
+  <Content />
+
+  <Fragment slot='bottom'>
+    {!thought.data.draft && <Giscus />}
+  </Fragment>
+</PageLayout>
