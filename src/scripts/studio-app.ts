@@ -139,13 +139,14 @@ export function initStudio() {
 
   function showToast(message: string, isError = false) {
     toastEl.textContent = message
-    toastEl.classList.remove('hidden', 'border-red-500/50', 'text-red-500')
+    toastEl.hidden = false
+    toastEl.classList.remove('border-red-500/50', 'text-red-500')
     if (isError) {
       toastEl.classList.add('border-red-500/50', 'text-red-500')
     }
     window.clearTimeout(toastTimer)
     toastTimer = window.setTimeout(() => {
-      toastEl.classList.add('hidden')
+      toastEl.hidden = true
     }, isError ? 5000 : 2800)
   }
 
@@ -170,11 +171,11 @@ export function initStudio() {
     if (!token) return
     const run = await getLatestDeployStatus(token)
     if (!run) {
-      deployStatusEl.classList.add('hidden')
+      deployStatusEl.hidden = true
       return
     }
     deployStatusEl.href = run.url
-    deployStatusEl.classList.remove('hidden')
+    deployStatusEl.hidden = false
     const dot = deployStatusEl.querySelector<HTMLElement>('[data-dot]')
     const label = deployStatusEl.querySelector<HTMLElement>('[data-label]')
     if (!dot || !label) return
@@ -266,7 +267,7 @@ export function initStudio() {
       btn.classList.toggle('text-muted-foreground', !active)
     }
     for (const panel of tabPanels) {
-      panel.classList.toggle('hidden', panel.dataset.tabPanel !== name)
+      panel.hidden = panel.dataset.tabPanel !== name
     }
   }
 
@@ -284,8 +285,8 @@ export function initStudio() {
       btn.classList.toggle('text-foreground', active)
       btn.classList.toggle('text-muted-foreground', !active)
     }
-    textarea.classList.toggle('hidden', mode === 'preview')
-    preview.classList.toggle('hidden', mode === 'edit')
+    textarea.hidden = mode === 'preview'
+    preview.hidden = mode === 'edit'
     wrap.classList.toggle('lg:grid-cols-2', mode === 'split')
     wrap.classList.toggle('grid-cols-1', mode !== 'split')
     if (mode !== 'edit') {
@@ -318,7 +319,7 @@ export function initStudio() {
     thoughtTags.value = ''
     thoughtSource.value = ''
     thoughtSubmit.textContent = '发布随想'
-    thoughtCancel.classList.add('hidden')
+    thoughtCancel.hidden = true
   }
 
   function renderThoughtsList() {
@@ -380,7 +381,7 @@ export function initStudio() {
         thoughtTags.value = item.data.tags.join(', ')
         thoughtSource.value = item.data.source || ''
         thoughtSubmit.textContent = '保存修改'
-        thoughtCancel.classList.remove('hidden')
+        thoughtCancel.hidden = false
         thoughtBody.focus()
         window.scrollTo({ top: 0, behavior: 'smooth' })
       })
@@ -541,7 +542,7 @@ export function initStudio() {
     } else {
       fillBlogForm(item)
     }
-    blogDeleteBtn.classList.remove('hidden')
+    blogDeleteBtn.hidden = false
     blogSaveBtn.textContent = '保存并发布'
     renderBlogList()
     if (blogMode !== 'edit') blogPreview.innerHTML = renderMarkdown(blogBody.value)
@@ -566,7 +567,7 @@ export function initStudio() {
     blogPin.checked = false
     blogDraft.checked = false
     blogBody.value = ''
-    blogDeleteBtn.classList.add('hidden')
+    blogDeleteBtn.hidden = true
     blogSaveBtn.textContent = '发布文章'
     renderBlogList()
     if (blogMode !== 'edit') blogPreview.innerHTML = ''
@@ -818,20 +819,22 @@ export function initStudio() {
   // ==================== Auth & Bootstrap ====================
   async function connectWithToken(candidate: string, persist = true) {
     connectBtn.disabled = true
-    tokenError.classList.add('hidden')
+    tokenError.hidden = true
     try {
       await verifyRepoAccess(candidate)
       token = candidate
       if (persist) localStorage.setItem(TOKEN_KEY, token)
-      lockScreen.classList.add('hidden')
-      workspace.classList.remove('hidden')
+      lockScreen.hidden = true
+      workspace.hidden = false
       switchTab('thoughts')
       await Promise.all([loadThoughts(), loadPosts(), loadAbout(), loadProjects()])
       refreshDeployStatus()
     } catch (err) {
       const msg = err instanceof Error ? err.message : '连接失败，请检查 Token 权限。'
       tokenError.textContent = msg
-      tokenError.classList.remove('hidden')
+      tokenError.hidden = false
+      lockScreen.hidden = false
+      workspace.hidden = true
       localStorage.removeItem(TOKEN_KEY)
     } finally {
       connectBtn.disabled = false
@@ -842,8 +845,8 @@ export function initStudio() {
     token = ''
     localStorage.removeItem(TOKEN_KEY)
     window.clearInterval(deployPollTimer)
-    workspace.classList.add('hidden')
-    lockScreen.classList.remove('hidden')
+    workspace.hidden = true
+    lockScreen.hidden = false
     tokenInput.value = ''
   }
 

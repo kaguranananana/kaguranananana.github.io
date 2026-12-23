@@ -49,6 +49,12 @@ const isActive = (link: string) => {
 
       <div class='flex items-center gap-1 sm:ms-1 sm:ps-2 sm:border-s border-border'>
         <a
+          href='/studio'
+          class='hidden sm:inline-flex items-center px-2.5 h-8 rounded-md text-xs text-muted-foreground hover:text-primary hover:bg-muted/70 transition-colors'
+        >
+          Studio
+        </a>
+        <a
           href='/search'
           title='Search'
           aria-label='Search'
@@ -111,6 +117,12 @@ const isActive = (link: string) => {
           )
         })
       }
+      <a
+        href='/studio'
+        class='px-2 py-2 text-sm rounded-md text-muted-foreground hover:text-primary transition-colors'
+      >
+        Studio
+      </a>
     </div>
   </div>
 </header-component>

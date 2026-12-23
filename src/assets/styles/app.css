@@ -54,6 +54,10 @@ body {
   color: hsl(var(--foreground));
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .font-editorial {
   font-family: var(--font-serif-editorial);
 }

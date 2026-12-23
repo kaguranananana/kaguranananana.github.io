@@ -51,7 +51,7 @@ import '@/assets/styles/app.css'
             required
           />
 
-          <p id='token-error' class='hidden text-xs text-red-500'></p>
+          <p id='token-error' hidden class='text-xs text-red-500'></p>
 
           <button
             id='connect-btn'
@@ -77,7 +77,7 @@ import '@/assets/styles/app.css'
     </section>
 
     {/* Authenticated Studio Workspace */}
-    <div id='studio-app' class='hidden mx-auto max-w-[76rem] px-4 sm:px-6 pb-16'>
+    <div id='studio-app' hidden class='mx-auto max-w-[76rem] px-4 sm:px-6 pb-16'>
       <header class='sticky top-0 z-40 -mx-4 px-4 sm:-mx-6 sm:px-6 py-3.5 bg-background/90 backdrop-blur-md border-b border-border flex flex-wrap items-center justify-between gap-3'>
         <div class='flex items-center gap-5'>
           <a href='/' class='inline-flex items-center gap-2 text-foreground hover:text-primary'>
@@ -104,10 +104,11 @@ import '@/assets/styles/app.css'
         <div class='flex items-center gap-3 text-xs'>
           <a
             id='deploy-status'
+            hidden
             href='https://github.com/kaguranananana/kaguranananana.github.io/actions'
             target='_blank'
             rel='noopener noreferrer'
-            class='hidden inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-muted-foreground hover:text-foreground'
+            class='inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-muted-foreground hover:text-foreground'
           >
             <span data-dot class='inline-block size-2 rounded-full bg-emerald-500'></span>
             <span data-label>已上线</span>
@@ -165,7 +166,7 @@ import '@/assets/styles/app.css'
 
           <div class='flex items-center justify-between pt-1'>
             <div>
-              <input id='thought-file-input' type='file' accept='image/*' class='hidden' />
+              <input id='thought-file-input' type='file' accept='image/*' hidden />
               <button
                 id='thought-upload-btn'
                 type='button'
@@ -179,7 +180,8 @@ import '@/assets/styles/app.css'
               <button
                 id='thought-cancel'
                 type='button'
-                class='hidden rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer'
+                hidden
+                class='rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer'
               >
                 取消编辑
               </button>
@@ -198,7 +200,7 @@ import '@/assets/styles/app.css'
       </main>
 
       {/* Panel: Blog */}
-      <main data-tab-panel='blog' class='hidden pt-6 grid grid-cols-1 lg:grid-cols-[15rem_1fr] gap-6 items-start'>
+      <main data-tab-panel='blog' hidden class='pt-6 grid grid-cols-1 lg:grid-cols-[15rem_1fr] gap-6 items-start'>
         <aside class='flex flex-col gap-y-2 rounded-lg border border-border bg-card p-3'>
           <button
             id='blog-new-btn'
@@ -263,7 +265,7 @@ import '@/assets/styles/app.css'
             </div>
 
             <div class='flex items-center gap-2'>
-              <input id='blog-file-input' type='file' accept='image/*' class='hidden' />
+              <input id='blog-file-input' type='file' accept='image/*' hidden />
               <button
                 id='blog-upload-btn'
                 type='button'
@@ -274,7 +276,8 @@ import '@/assets/styles/app.css'
               <button
                 id='blog-delete-btn'
                 type='button'
-                class='hidden rounded-md border border-border bg-card px-3 py-1.5 text-muted-foreground hover:text-red-500 cursor-pointer'
+                hidden
+                class='rounded-md border border-border bg-card px-3 py-1.5 text-muted-foreground hover:text-red-500 cursor-pointer'
               >
                 删除
               </button>
@@ -304,7 +307,7 @@ import '@/assets/styles/app.css'
       </main>
 
       {/* Panel: About */}
-      <main data-tab-panel='about' class='hidden pt-6 flex flex-col gap-y-4'>
+      <main data-tab-panel='about' hidden class='pt-6 flex flex-col gap-y-4'>
         <div class='flex items-center justify-between gap-2 text-xs'>
           <div class='inline-flex rounded-md border border-border bg-card p-0.5'>
             <button type='button' data-about-mode='edit' class='px-2.5 py-1 rounded cursor-pointer'>
@@ -341,7 +344,7 @@ import '@/assets/styles/app.css'
       </main>
 
       {/* Panel: Projects */}
-      <main data-tab-panel='projects' class='hidden mx-auto max-w-[48rem] pt-6 flex flex-col gap-y-4'>
+      <main data-tab-panel='projects' hidden class='mx-auto max-w-[48rem] pt-6 flex flex-col gap-y-4'>
         <div class='flex items-center justify-between gap-2 text-xs'>
           <button
             id='project-add-btn'
@@ -366,8 +369,18 @@ import '@/assets/styles/app.css'
     {/* Toast */}
     <div
       id='studio-toast'
-      class='hidden fixed bottom-6 right-6 z-50 rounded-lg border border-border bg-card px-4 py-2.5 text-xs text-foreground shadow-sm'
+      hidden
+      class='fixed bottom-6 right-6 z-50 rounded-lg border border-border bg-card px-4 py-2.5 text-xs text-foreground shadow-sm'
     ></div>
+
+    <script is:inline>
+      if (localStorage.getItem('tulip:studio:token')) {
+        const lock = document.getElementById('studio-lock')
+        const app = document.getElementById('studio-app')
+        if (lock) lock.hidden = true
+        if (app) app.hidden = false
+      }
+    </script>
 
     <script>
       import { setTheme } from 'astro-pure/utils'
