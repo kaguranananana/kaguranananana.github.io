@@ -287,8 +287,7 @@ export function initStudio() {
     }
     textarea.hidden = mode === 'preview'
     preview.hidden = mode === 'edit'
-    wrap.classList.toggle('lg:grid-cols-2', mode === 'split')
-    wrap.classList.toggle('grid-cols-1', mode !== 'split')
+    wrap.dataset.mode = mode
     if (mode !== 'edit') {
       preview.innerHTML = renderMarkdown(textarea.value)
     }
@@ -499,7 +498,7 @@ export function initStudio() {
       btn.type = 'button'
       const isSelected = activePost?.path === item.path
       btn.className = [
-        'w-full text-left px-3 py-2.5 rounded-md transition-colors cursor-pointer flex flex-col gap-y-0.5',
+        'w-full text-left items-start px-3 py-2.5 rounded-md transition-colors cursor-pointer flex flex-col gap-y-0.5',
         isSelected ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
       ].join(' ')
 

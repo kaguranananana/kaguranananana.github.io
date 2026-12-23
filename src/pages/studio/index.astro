@@ -291,7 +291,7 @@ import '@/assets/styles/app.css'
             </div>
           </div>
 
-          <div id='blog-editor-wrap' class='grid gap-4'>
+          <div id='blog-editor-wrap' data-editor-wrap data-mode='split' class='grid grid-cols-1 gap-4'>
             <textarea
               id='blog-body'
               rows='22'
@@ -330,7 +330,7 @@ import '@/assets/styles/app.css'
           </button>
         </div>
 
-        <div id='about-editor-wrap' class='grid gap-4'>
+        <div id='about-editor-wrap' data-editor-wrap data-mode='split' class='grid grid-cols-1 gap-4'>
           <textarea
             id='about-body'
             rows='20'
@@ -373,6 +373,21 @@ import '@/assets/styles/app.css'
       class='fixed bottom-6 right-6 z-50 rounded-lg border border-border bg-card px-4 py-2.5 text-xs text-foreground shadow-sm'
     ></div>
 
+      <style>
+        @media (min-width: 1024px) {
+          [data-editor-wrap][data-mode='split'] {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          }
+        }
+        #connect-btn,
+        #thought-submit,
+        #blog-save-btn,
+        #about-save-btn,
+        #projects-save-btn {
+          background-color: #2b50aa;
+          color: #ffffff;
+        }
+      </style>
     <script is:inline>
       if (localStorage.getItem('tulip:studio:token')) {
         const lock = document.getElementById('studio-lock')
