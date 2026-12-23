@@ -12,8 +12,10 @@
   --ring: 223 60% 42%;
   --radius: 0.5rem;
 
-  --font-serif-editorial: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', Georgia,
-    'Times New Roman', serif;
+  --surface-shadow: 0 1px 2px hsl(220 30% 12% / 0.03), 0 8px 24px -12px hsl(220 30% 12% / 0.06);
+
+  --font-serif-editorial: 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong',
+    'Source Han Serif SC', Georgia, 'Times New Roman', serif;
   --font-sans-tulip: var(--font-satoshi), -apple-system, BlinkMacSystemFont, 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-mono-tulip: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -22,7 +24,7 @@
 .dark {
   --primary: 221 100% 75%;
   --foreground: 219 41% 94%;
-  --muted-foreground: 218 16% 62%;
+  --muted-foreground: 218 16% 64%;
   --background: 220 35% 8%;
   --muted: 219 33% 15%;
   --card: 219 33% 12%;
@@ -30,6 +32,8 @@
   --border: 219 31% 20%;
   --input: 219 31% 18%;
   --ring: 221 100% 75%;
+
+  --surface-shadow: 0 1px 2px hsl(220 40% 4% / 0.3), 0 12px 28px -14px hsl(220 40% 4% / 0.5);
 }
 
 :root {
@@ -42,6 +46,13 @@ html {
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 html.dark {
@@ -51,7 +62,21 @@ html.dark {
 body {
   font-family: var(--font-sans-tulip);
   background-color: hsl(var(--background));
+  background-image: radial-gradient(
+    ellipse 80% 42% at 50% -12%,
+    hsl(var(--primary) / 0.045),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
   color: hsl(var(--foreground));
+}
+
+.dark body {
+  background-image: radial-gradient(
+    ellipse 75% 38% at 50% -10%,
+    hsl(var(--primary) / 0.07),
+    transparent 68%
+  );
 }
 
 [hidden] {
@@ -60,6 +85,12 @@ body {
 
 .font-editorial {
   font-family: var(--font-serif-editorial);
+  font-optical-sizing: auto;
+}
+
+.font-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
 }
 
 .font-mono-num {
@@ -73,15 +104,107 @@ body {
 }
 
 a {
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
   &:hover {
     color: hsl(var(--primary) / var(--un-text-opacity, 1));
   }
 }
 
 a:focus-visible,
-button:focus-visible {
-  outline: 2px solid hsl(var(--primary) / 0.65);
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid hsl(var(--primary) / 0.6);
   outline-offset: 2px;
   border-radius: 0.25rem;
+}
+
+/* Signature interactive link underline */
+.tulip-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.2s ease;
+}
+
+.tulip-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: hsl(var(--primary) / 0.65);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tulip-link:hover {
+  color: hsl(var(--foreground));
+}
+
+.tulip-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Editorial ledger row hover accent */
+.ledger-row {
+  position: relative;
+  transition: padding-left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ledger-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 1.15rem;
+  border-radius: 999px;
+  background-color: hsl(var(--primary));
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0.5);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ledger-row:hover {
+  padding-left: 0.75rem;
+}
+
+.ledger-row:hover::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+
+/* Architectural specimen card */
+.specimen-card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--surface-shadow);
+  transition:
+    border-color 0.22s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease;
+}
+
+.specimen-card:hover {
+  border-color: hsl(var(--primary) / 0.42);
+  transform: translateY(-1.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tulip-link::after,
+  .ledger-row,
+  .ledger-row::before,
+  .specimen-card {
+    transition: none;
+  }
+  .ledger-row:hover {
+    padding-left: 0;
+  }
+  .specimen-card:hover {
+    transform: none;
+  }
 }

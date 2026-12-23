@@ -14,9 +14,9 @@ const renderedThoughts = await Promise.all(
 ---
 
 <PageLayout meta={{ title: 'Thoughts', description: '日常随想与灵感片段' }}>
-  <main class='animate flex flex-col gap-y-8'>
-    <header class='pb-4 border-b border-border'>
-      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+  <main class='animate flex flex-col gap-y-9'>
+    <header class='pb-5 border-b border-border/80'>
+      <h1 class='font-editorial text-3xl sm:text-[2.25rem] font-medium tracking-[-0.02em] text-foreground'>
         Thoughts
       </h1>
     </header>
@@ -25,11 +25,15 @@ const renderedThoughts = await Promise.all(
       renderedThoughts.length === 0 ? (
         <p class='text-sm text-muted-foreground'>还没有随想。</p>
       ) : (
-        <div class='flex flex-col gap-y-4'>
+        <div class='relative flex flex-col gap-y-5 ps-6 border-s border-border/90'>
           {renderedThoughts.map(({ entry, rendered: { Content } }) => (
-            <article class='flex flex-col gap-y-3 rounded-lg border border-border bg-card px-5 py-5'>
+            <article class='relative flex flex-col gap-y-3 rounded-xl border border-border/85 bg-card px-5 py-5'>
+              <span
+                aria-hidden='true'
+                class='absolute -left-[29px] top-6 size-2 rounded-full bg-primary/75 ring-4 ring-background'
+              />
               {entry.data.title && (
-                <h2 class='font-editorial text-lg font-semibold leading-snug text-foreground'>
+                <h2 class='font-editorial text-[1.15rem] font-medium leading-snug text-foreground'>
                   <a
                     href={`/thoughts/${entry.id}`}
                     data-astro-prefetch
@@ -44,13 +48,13 @@ const renderedThoughts = await Promise.all(
                 <Content />
               </div>
 
-              <footer class='flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/60 text-xs text-muted-foreground'>
+              <footer class='flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-border/60 text-xs text-muted-foreground'>
                 <div class='flex flex-wrap items-center gap-2.5'>
                   {entry.data.tags.map((tag) => (
                     <span>#{tag}</span>
                   ))}
                   {entry.data.source && (
-                    <span class='rounded bg-muted px-1.5 py-0.5 text-[11px]'>
+                    <span class='rounded-full bg-muted px-2 py-0.5 text-[11px]'>
                       {entry.data.source}
                     </span>
                   )}
@@ -59,7 +63,7 @@ const renderedThoughts = await Promise.all(
                 <a
                   href={`/thoughts/${entry.id}`}
                   data-astro-prefetch
-                  class='font-mono-num hover:text-primary transition-colors'
+                  class='font-num hover:text-primary transition-colors'
                 >
                   <time datetime={entry.data.publishDate.toISOString()}>
                     {formatDateTime(entry.data.publishDate)}

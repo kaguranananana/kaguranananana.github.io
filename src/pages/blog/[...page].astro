@@ -43,14 +43,14 @@ const paginationProps = {
 ---
 
 <PageLayout meta={{ title: 'Blog', description: '文章归档与技术笔记' }}>
-  <main class='animate flex flex-col gap-y-8'>
-    <header class='flex items-baseline justify-between gap-4 pb-4 border-b border-border'>
-      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+  <main class='animate flex flex-col gap-y-9'>
+    <header class='flex items-baseline justify-between gap-4 pb-5 border-b border-border/80'>
+      <h1 class='font-editorial text-3xl sm:text-[2.25rem] font-medium tracking-[-0.02em] text-foreground'>
         Blog
       </h1>
-      <div class='flex items-center gap-4 text-xs text-muted-foreground'>
-        <a href='/archives' data-astro-prefetch class='hover:text-primary transition-colors'>归档</a>
-        <a href='/tags' data-astro-prefetch class='hover:text-primary transition-colors'>标签</a>
+      <div class='flex items-center gap-5 text-xs'>
+        <a href='/archives' data-astro-prefetch class='tulip-link'>归档</a>
+        <a href='/tags' data-astro-prefetch class='tulip-link'>标签</a>
       </div>
     </header>
 
@@ -62,7 +62,7 @@ const paginationProps = {
               <a
                 href={`/tags/${tag}`}
                 data-astro-prefetch
-                class='inline-block rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground hover:text-primary transition-colors'
+                class='inline-block rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:border-primary/45 hover:text-primary transition-colors'
               >
                 #{tag}
               </a>
@@ -78,23 +78,29 @@ const paginationProps = {
       ) : (
         <ul class='flex flex-col'>
           {page.data.map((post) => (
-            <li class='py-5 first:pt-1 border-b border-border last:border-b-0'>
-              <article class='flex flex-col gap-y-1.5'>
+            <li class='py-5 first:pt-1 border-b border-border/75 last:border-b-0'>
+              <article class='ledger-row flex flex-col gap-y-2'>
                 <div class='flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6'>
-                  <h2 class='font-editorial text-lg font-semibold leading-snug text-foreground'>
+                  <h2 class='font-editorial text-[1.22rem] font-medium leading-snug text-foreground'>
                     <a
                       href={`/blog/${post.id}`}
                       data-astro-prefetch
                       class='hover:text-primary transition-colors'
                     >
-                      {post.data.pin && <span class='font-sans text-xs text-primary me-1.5'>置顶</span>}
-                      {post.data.draft && <span class='font-sans text-xs text-red-500 me-1.5'>Draft</span>}
+                      {post.data.pin && (
+                        <span class='font-sans inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary me-2 align-middle'>
+                          置顶
+                        </span>
+                      )}
+                      {post.data.draft && (
+                        <span class='font-sans text-xs text-primary me-1.5'>Draft</span>
+                      )}
                       {post.data.title}
                     </a>
                   </h2>
                   <time
                     datetime={post.data.publishDate.toISOString()}
-                    class='font-mono-num text-xs text-muted-foreground shrink-0'
+                    class='font-num text-xs text-muted-foreground shrink-0'
                   >
                     {formatDate(post.data.publishDate)}
                   </time>
@@ -107,7 +113,7 @@ const paginationProps = {
                 )}
 
                 {post.data.tags.length > 0 && (
-                  <ul class='flex flex-wrap gap-2 pt-1'>
+                  <ul class='flex flex-wrap gap-2.5 pt-0.5'>
                     {post.data.tags.map((tag) => (
                       <li>
                         <a

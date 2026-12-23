@@ -20,19 +20,21 @@ const { meta, highlightColor, back = '/', hasSidebar = false, ...props } = Astro
   <a
     href={back}
     data-astro-prefetch
-    class='inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors'
+    class='group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors'
   >
-    <span aria-hidden='true'>←</span>
+    <span aria-hidden='true' class='transition-transform duration-200 group-hover:-translate-x-0.5'>
+      ←
+    </span>
     <span>返回</span>
   </a>
 
-  <main class:list={['mt-8 items-start', hasSidebar && 'gap-x-12 lg:flex']}>
+  <main class:list={['mt-8 items-start animate', hasSidebar && 'gap-x-14 lg:flex']}>
     {
       hasSidebar && (
         <>
           <aside
-            class='animate top-20 min-w-52 basis-56 overflow-y-auto max-lg:hidden z-50 fixed lg:sticky lg:order-2 lg:shrink-0 max-lg:border max-lg:px-5 max-lg:py-5 max-lg:bg-card'
-            style='max-height:calc(100vh - 7rem);'
+            class='top-24 min-w-52 basis-56 overflow-y-auto max-lg:hidden z-50 fixed lg:sticky lg:order-2 lg:shrink-0 lg:border-s lg:border-border/70 lg:ps-5 max-lg:border max-lg:px-5 max-lg:py-5 max-lg:bg-card'
+            style='max-height:calc(100vh - 8rem);'
             id='sidebar'
           >
             <slot name='sidebar' />
@@ -46,18 +48,18 @@ const { meta, highlightColor, back = '/', hasSidebar = false, ...props } = Astro
       )
     }
 
-    <article data-pagefind-body class='min-w-0 grow max-w-[44rem]'>
-      <div id='content-header' class='animate'>
+    <article data-pagefind-body class='min-w-0 grow max-w-[43rem]'>
+      <div id='content-header'>
         <slot name='header' />
       </div>
 
-      <div id='content' class={cn('max-w-none animate mt-8 overflow-x-hidden', integ.typography.class)}>
+      <div id='content' class={cn('max-w-none mt-9 overflow-x-hidden', integ.typography.class)}>
         <slot />
       </div>
     </article>
   </main>
 
-  <div class='mt-12 max-w-[44rem]'>
+  <div class='mt-14 max-w-[43rem]'>
     <slot name='bottom' />
   </div>
 

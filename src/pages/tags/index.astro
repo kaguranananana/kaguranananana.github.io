@@ -8,14 +8,12 @@ const allTags = getUniqueTagsWithCount(posts)
 ---
 
 <PageLayout meta={{ title: 'Tags', description: '全部文章标签' }}>
-  <main class='animate flex flex-col gap-y-8'>
-    <header class='flex items-baseline justify-between gap-4 pb-4 border-b border-border'>
-      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+  <main class='animate flex flex-col gap-y-9'>
+    <header class='flex items-baseline justify-between gap-4 pb-5 border-b border-border/80'>
+      <h1 class='font-editorial text-3xl sm:text-[2.25rem] font-medium tracking-[-0.02em] text-foreground'>
         Tags
       </h1>
-      <a href='/blog' data-astro-prefetch class='text-xs text-muted-foreground hover:text-primary'>
-        Blog
-      </a>
+      <a href='/blog' data-astro-prefetch class='tulip-link text-xs'>Blog</a>
     </header>
 
     {
@@ -26,10 +24,10 @@ const allTags = getUniqueTagsWithCount(posts)
               <a
                 href={`/tags/${tag}`}
                 data-astro-prefetch
-                class='inline-flex items-baseline gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground hover:border-primary/50 hover:text-primary transition-colors'
+                class='specimen-card inline-flex items-baseline gap-2 rounded-full px-3.5 py-1.5 text-sm text-foreground hover:text-primary'
               >
                 <span>#{tag}</span>
-                <span class='font-mono-num text-xs text-muted-foreground'>{count}</span>
+                <span class='font-num text-xs text-muted-foreground'>{count}</span>
               </a>
             </li>
           ))}

@@ -30,13 +30,11 @@ const {
   </head>
 
   <body class='bg-background text-foreground' {...props}>
-    <div class='fixed top-0 inset-x-0 z-50 h-[2px] bg-primary' aria-hidden='true'></div>
-
     <div
       id='main-container'
       class:list={[
         'mx-auto w-full min-h-[100dvh] flex flex-col justify-between',
-        wide ? 'max-w-[66rem]' : 'max-w-[50rem]'
+        wide ? 'max-w-[66rem]' : 'max-w-[49rem]'
       ]}
     >
       <TulipHeader />

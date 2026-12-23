@@ -19,14 +19,12 @@ import '@/assets/styles/app.css'
     <Font cssVariable='--font-satoshi' preload={[{ subset: 'latin', style: 'normal' }]} />
     <link
       rel='stylesheet'
-      href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap'
+      href='https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Noto+Serif+SC:wght@500;600&display=swap'
     />
     <ThemeProvider />
   </head>
 
   <body data-pagefind-ignore class='bg-background text-foreground min-h-[100dvh]'>
-    <div class='fixed top-0 inset-x-0 z-50 h-[2px] bg-primary' aria-hidden='true'></div>
-
     {/* Lock Screen */}
     <section
       id='studio-lock'
@@ -36,7 +34,7 @@ import '@/assets/styles/app.css'
         <div class='flex items-center justify-between'>
           <div class='flex items-center gap-2.5'>
             <span class='inline-block size-2 rounded-full bg-primary'></span>
-            <h1 class='font-editorial text-xl font-semibold tracking-tight'>Tulip Studio</h1>
+            <h1 class='font-editorial text-xl font-medium tracking-tight'>Tulip Studio</h1>
           </div>
           <a href='/' class='text-xs text-muted-foreground hover:text-primary'>返回站点</a>
         </div>
@@ -82,7 +80,7 @@ import '@/assets/styles/app.css'
         <div class='flex items-center gap-5'>
           <a href='/' class='inline-flex items-center gap-2 text-foreground hover:text-primary'>
             <span class='inline-block size-2 rounded-full bg-primary'></span>
-            <span class='font-editorial text-base font-semibold'>Tulip</span>
+            <span class='font-editorial text-base font-medium'>Tulip</span>
           </a>
 
           <nav class='flex items-center gap-1 text-sm'>
@@ -385,6 +383,14 @@ import '@/assets/styles/app.css'
         #about-save-btn,
         #projects-save-btn {
           background-color: #2b50aa;
+          color: #ffffff;
+        }
+        :global(.dark) #connect-btn,
+        :global(.dark) #thought-submit,
+        :global(.dark) #blog-save-btn,
+        :global(.dark) #about-save-btn,
+        :global(.dark) #projects-save-btn {
+          background-color: #3b64c7;
           color: #ffffff;
         }
       </style>

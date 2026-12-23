@@ -17,8 +17,8 @@ const { title, description, headings = [], back = '/', ...props } = Astro.props
 <PageLayout meta={{ title, description }} {back} hasSidebar={headings.length > 0} {...props}>
   {headings.length > 0 && <TOC {headings} slot='sidebar' />}
 
-  <header slot='header' class='pb-4 border-b border-border'>
-    <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+  <header slot='header' class='pb-5 border-b border-border/80'>
+    <h1 class='font-editorial text-3xl sm:text-[2.25rem] font-medium tracking-[-0.02em] text-foreground'>
       {title}
     </h1>
   </header>

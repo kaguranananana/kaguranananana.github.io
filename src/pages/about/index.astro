@@ -11,14 +11,14 @@ const { Content } = await render(aboutEntry)
 ---
 
 <PageLayout meta={{ title: aboutEntry.data.title, description: aboutEntry.data.description }}>
-  <main class='animate flex flex-col gap-y-8'>
-    <header class='pb-4 border-b border-border'>
-      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+  <main class='animate flex flex-col gap-y-9'>
+    <header class='pb-5 border-b border-border/80'>
+      <h1 class='font-editorial text-3xl sm:text-[2.25rem] font-medium tracking-[-0.02em] text-foreground'>
         {aboutEntry.data.title}
       </h1>
     </header>
 
-    <article data-pagefind-body class='prose max-w-[44rem]'>
+    <article data-pagefind-body class='prose max-w-[43rem]'>
       <Content />
     </article>
   </main>

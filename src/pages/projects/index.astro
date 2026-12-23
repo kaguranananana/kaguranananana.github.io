@@ -1,12 +1,12 @@
 ---
-import { projects } from '@/data/projects'
+import { getLanguageAccent, projects } from '@/data/projects'
 import PageLayout from '@/layouts/BaseLayout.astro'
 ---
 
 <PageLayout meta={{ title: 'Projects', description: '个人项目与开源实践' }}>
-  <main class='animate flex flex-col gap-y-8'>
-    <header class='pb-4 border-b border-border'>
-      <h1 class='font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-foreground'>
+  <main class='animate flex flex-col gap-y-9'>
+    <header class='pb-5 border-b border-border/80'>
+      <h1 class='font-editorial text-3xl sm:text-[2.25rem] font-medium tracking-[-0.02em] text-foreground'>
         Projects
       </h1>
     </header>
@@ -14,30 +14,35 @@ import PageLayout from '@/layouts/BaseLayout.astro'
     <div class='grid grid-cols-1 sm:grid-cols-2 gap-4'>
       {
         projects.map((project) => (
-          <article class='flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/45'>
-            <div class='flex flex-col gap-y-2'>
+          <article class='specimen-card flex flex-col justify-between gap-5 rounded-xl p-5'>
+            <div class='flex flex-col gap-y-2.5'>
               <div class='flex items-baseline justify-between gap-3'>
-                <h2 class='font-editorial text-lg font-semibold text-foreground'>
+                <h2 class='font-editorial text-[1.2rem] font-medium text-foreground'>
                   {project.name}
                 </h2>
                 {project.language && (
-                  <span class='font-mono-num text-xs text-muted-foreground shrink-0'>
-                    {project.language}
+                  <span class='inline-flex items-center gap-1.5 text-xs text-muted-foreground shrink-0'>
+                    <span
+                      aria-hidden='true'
+                      class='size-1.5 rounded-full'
+                      style={`background-color:${getLanguageAccent(project.language)}`}
+                    />
+                    <span>{project.language}</span>
                   </span>
                 )}
               </div>
-              <p class='text-sm leading-relaxed text-muted-foreground'>{project.description}</p>
+              <p class='text-sm leading-[1.7] text-muted-foreground'>{project.description}</p>
             </div>
 
-            <div class='flex items-center gap-4 pt-2 border-t border-border/60 text-xs'>
+            <div class='flex items-center gap-5 pt-3 border-t border-border/65 text-xs'>
               {project.links.github && (
                 <a
                   href={project.links.github}
                   target='_blank'
                   rel='noopener noreferrer'
-                  class='text-muted-foreground hover:text-primary transition-colors'
+                  class='tulip-link'
                 >
-                  GitHub ↗
+                  GitHub
                 </a>
               )}
               {project.links.site && (
@@ -45,9 +50,9 @@ import PageLayout from '@/layouts/BaseLayout.astro'
                   href={project.links.site}
                   target='_blank'
                   rel='noopener noreferrer'
-                  class='text-muted-foreground hover:text-primary transition-colors'
+                  class='tulip-link'
                 >
-                  Site ↗
+                  Site
                 </a>
               )}
               {project.links.doc && (
@@ -55,9 +60,9 @@ import PageLayout from '@/layouts/BaseLayout.astro'
                   href={project.links.doc}
                   target='_blank'
                   rel='noopener noreferrer'
-                  class='text-muted-foreground hover:text-primary transition-colors'
+                  class='tulip-link'
                 >
-                  Docs ↗
+                  Docs
                 </a>
               )}
             </div>

@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content'
 
-import { projects } from '@/data/projects'
+import { getLanguageAccent, projects } from '@/data/projects'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import config, { tulip } from '@/site-config'
 import { formatDate, formatDateTime, getPublishedPosts, getPublishedThoughts } from '@/utils/content'
@@ -18,22 +18,23 @@ const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
 ---
 
 <PageLayout meta={{ title: config.title, description: tulip.tagline }}>
-  <main class='flex flex-col gap-y-16'>
-    <section class='animate flex flex-col gap-y-4 pt-2'>
-      <h1 class='font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-foreground'>
+  <main class='animate flex flex-col gap-y-16'>
+    {/* Editorial Masthead */}
+    <section class='flex flex-col gap-y-4 pb-10 sm:pb-12 border-b border-border/80'>
+      <h1 class='font-editorial text-[2.85rem] sm:text-[3.65rem] font-normal leading-[1.06] tracking-[-0.03em] text-foreground'>
         {config.title}
       </h1>
-      <p class='text-[15px] sm:text-base leading-relaxed text-muted-foreground max-w-[38rem]'>
+      <p class='text-[15.5px] sm:text-base leading-[1.75] text-muted-foreground max-w-[34rem]'>
         {tulip.tagline}
       </p>
-      <div class='flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm'>
+      <div class='flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[14px]'>
         {
           tulip.socials.map((item) => (
             <a
               href={item.href}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer me' : undefined}
-              class='text-muted-foreground hover:text-primary transition-colors'
+              class='tulip-link'
             >
               {item.label}
             </a>
@@ -42,35 +43,38 @@ const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
       </div>
     </section>
 
+    {/* Blog — Editorial Index Ledger */}
     {
       recentPosts.length > 0 && (
-        <section class='animate flex flex-col gap-y-4'>
+        <section class='flex flex-col gap-y-4'>
           <div class='flex items-baseline justify-between'>
-            <h2 class='font-editorial text-xl font-semibold tracking-tight text-foreground'>Blog</h2>
-            <a
-              href='/blog'
-              data-astro-prefetch
-              class='text-xs text-muted-foreground hover:text-primary transition-colors'
-            >
+            <h2 class='font-editorial text-[1.45rem] font-medium tracking-[-0.015em] text-foreground'>
+              Blog
+            </h2>
+            <a href='/blog' data-astro-prefetch class='tulip-link text-xs'>
               全部
             </a>
           </div>
 
-          <ul class='flex flex-col border-t border-b border-border'>
+          <ul class='flex flex-col border-t border-b border-border/80'>
             {recentPosts.map((post) => (
-              <li class='border-b border-border last:border-b-0'>
+              <li class='border-b border-border/75 last:border-b-0'>
                 <a
                   href={`/blog/${post.id}`}
                   data-astro-prefetch
-                  class='group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 py-3.5 transition-colors'
+                  class='ledger-row group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 py-4'
                 >
-                  <span class='text-[15px] font-medium text-foreground group-hover:text-primary transition-colors'>
-                    {post.data.pin && <span class='text-primary me-1.5 text-xs'>置顶</span>}
-                    {post.data.title}
+                  <span class='inline-flex items-baseline gap-2 text-[15.5px] font-medium text-foreground group-hover:text-primary transition-colors'>
+                    {post.data.pin && (
+                      <span class='inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary'>
+                        置顶
+                      </span>
+                    )}
+                    <span>{post.data.title}</span>
                   </span>
                   <time
                     datetime={post.data.publishDate.toISOString()}
-                    class='font-mono-num text-xs text-muted-foreground shrink-0'
+                    class='font-num text-xs text-muted-foreground shrink-0'
                   >
                     {formatDate(post.data.publishDate)}
                   </time>
@@ -82,27 +86,28 @@ const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
       )
     }
 
+    {/* Thoughts — Marginalia Stream */}
     {
       recentThoughts.length > 0 && (
-        <section class='animate flex flex-col gap-y-4'>
+        <section class='flex flex-col gap-y-5'>
           <div class='flex items-baseline justify-between'>
-            <h2 class='font-editorial text-xl font-semibold tracking-tight text-foreground'>
+            <h2 class='font-editorial text-[1.45rem] font-medium tracking-[-0.015em] text-foreground'>
               Thoughts
             </h2>
-            <a
-              href='/thoughts'
-              data-astro-prefetch
-              class='text-xs text-muted-foreground hover:text-primary transition-colors'
-            >
+            <a href='/thoughts' data-astro-prefetch class='tulip-link text-xs'>
               全部
             </a>
           </div>
 
-          <div class='flex flex-col gap-y-3'>
+          <div class='relative flex flex-col gap-y-4 ps-6 border-s border-border/90'>
             {recentThoughts.map(({ entry, rendered: { Content } }) => (
-              <article class='flex flex-col gap-y-2.5 rounded-lg border border-border bg-card px-5 py-4'>
+              <article class='relative flex flex-col gap-y-2.5 rounded-xl border border-border/85 bg-card px-5 py-4'>
+                <span
+                  aria-hidden='true'
+                  class='absolute -left-[29px] top-5 size-2 rounded-full bg-primary/75 ring-4 ring-background'
+                />
                 {entry.data.title && (
-                  <h3 class='font-editorial text-base font-semibold text-foreground'>
+                  <h3 class='font-editorial text-[1.05rem] font-medium text-foreground'>
                     <a
                       href={`/thoughts/${entry.id}`}
                       data-astro-prefetch
@@ -115,17 +120,21 @@ const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
                 <div class='prose prose-sm max-w-none text-[14.5px] leading-relaxed text-foreground/90 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0'>
                   <Content />
                 </div>
-                <div class='flex items-center justify-between gap-4 pt-1 text-xs text-muted-foreground'>
+                <div class='flex items-center justify-between gap-4 pt-1.5 text-xs text-muted-foreground'>
                   <div class='flex flex-wrap items-center gap-2'>
                     {entry.data.tags.map((tag) => (
                       <span>#{tag}</span>
                     ))}
-                    {entry.data.source && <span>{entry.data.source}</span>}
+                    {entry.data.source && (
+                      <span class='rounded-full bg-muted px-2 py-0.5 text-[11px]'>
+                        {entry.data.source}
+                      </span>
+                    )}
                   </div>
                   <a
                     href={`/thoughts/${entry.id}`}
                     data-astro-prefetch
-                    class='font-mono-num hover:text-primary transition-colors shrink-0'
+                    class='font-num hover:text-primary transition-colors shrink-0'
                   >
                     <time datetime={entry.data.publishDate.toISOString()}>
                       {formatDateTime(entry.data.publishDate)}
@@ -139,41 +148,43 @@ const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
       )
     }
 
+    {/* Projects — Architectural Specimen Grid */}
     {
       featuredProjects.length > 0 && (
-        <section class='animate flex flex-col gap-y-4'>
+        <section class='flex flex-col gap-y-5'>
           <div class='flex items-baseline justify-between'>
-            <h2 class='font-editorial text-xl font-semibold tracking-tight text-foreground'>
+            <h2 class='font-editorial text-[1.45rem] font-medium tracking-[-0.015em] text-foreground'>
               Projects
             </h2>
-            <a
-              href='/projects'
-              data-astro-prefetch
-              class='text-xs text-muted-foreground hover:text-primary transition-colors'
-            >
+            <a href='/projects' data-astro-prefetch class='tulip-link text-xs'>
               全部
             </a>
           </div>
 
-          <div class='grid grid-cols-1 sm:grid-cols-2 gap-3.5'>
+          <div class='grid grid-cols-1 sm:grid-cols-2 gap-4'>
             {featuredProjects.map((project) => (
               <a
                 href={project.links.site || project.links.github || '/projects'}
                 target={project.links.site || project.links.github ? '_blank' : undefined}
                 rel='noopener noreferrer'
-                class='group flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/45'
+                class='specimen-card group flex flex-col justify-between gap-3 rounded-xl p-5'
               >
                 <div class='flex items-baseline justify-between gap-3'>
-                  <h3 class='font-medium text-[15px] text-foreground group-hover:text-primary transition-colors'>
+                  <h3 class='font-editorial text-[1.125rem] font-medium text-foreground group-hover:text-primary transition-colors'>
                     {project.name}
                   </h3>
                   {project.language && (
-                    <span class='font-mono-num text-xs text-muted-foreground shrink-0'>
-                      {project.language}
+                    <span class='inline-flex items-center gap-1.5 text-xs text-muted-foreground shrink-0'>
+                      <span
+                        aria-hidden='true'
+                        class='size-1.5 rounded-full'
+                        style={`background-color:${getLanguageAccent(project.language)}`}
+                      />
+                      <span>{project.language}</span>
                     </span>
                   )}
                 </div>
-                <p class='text-xs leading-relaxed text-muted-foreground line-clamp-2'>
+                <p class='text-[13.5px] leading-[1.65] text-muted-foreground line-clamp-2'>
                   {project.description}
                 </p>
               </a>
