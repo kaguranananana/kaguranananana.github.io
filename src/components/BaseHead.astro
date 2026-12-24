@@ -3,10 +3,12 @@ import { Font } from 'astro:assets'
 
 import type { SiteMeta } from 'astro-pure/types'
 import config from 'virtual:config'
+import { tulip } from '@/site-config'
 
 type Props = SiteMeta
 
 const { articleDate, description, ogImage, title } = Astro.props
+const rssEnabled = tulip.socials.some((item) => item.href === '/rss.xml' && item.visible !== false)
 
 const siteTitle =
   title && title !== config.title ? `${title} ${config.titleDelimiter} ${config.title}` : config.title
@@ -66,10 +68,14 @@ const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.url)
 <meta content={socialImageURL} property='twitter:image' />
 
 <link href='/sitemap-index.xml' rel='sitemap' />
-<link
-  rel='alternate'
-  type='application/rss+xml'
-  title={config.title}
-  href={new URL('rss.xml', Astro.site)}
-/>
+{
+  rssEnabled && (
+    <link
+      rel='alternate'
+      type='application/rss+xml'
+      title={config.title}
+      href={new URL('rss.xml', Astro.site)}
+    />
+  )
+}
 <meta content={Astro.generator} name='generator' />

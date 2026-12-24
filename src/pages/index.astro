@@ -15,6 +15,7 @@ const recentThoughts = await Promise.all(
   }))
 )
 const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
+const visibleSocials = tulip.socials.filter((item) => item.visible !== false)
 ---
 
 <PageLayout meta={{ title: config.title, description: tulip.tagline }}>
@@ -29,7 +30,7 @@ const featuredProjects = projects.filter((p) => p.featured).slice(0, 4)
       </p>
       <div class='flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[14px]'>
         {
-          tulip.socials.map((item) => (
+          visibleSocials.map((item) => (
             <a
               href={item.href}
               target={item.external ? '_blank' : undefined}

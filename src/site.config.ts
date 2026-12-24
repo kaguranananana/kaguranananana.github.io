@@ -4,6 +4,7 @@ export interface TulipSocialLink {
   label: string
   href: string
   external?: boolean
+  visible?: boolean
 }
 
 export interface GiscusConfig {
@@ -22,9 +23,14 @@ export const tulip = {
   githubUsername: 'kaguranananana',
   socials: [
     { label: 'GitHub', href: 'https://github.com/kaguranananana', external: true },
-    { label: 'X', href: 'https://x.com', external: true },
-    { label: '小红书', href: 'https://www.xiaohongshu.com', external: true },
-    { label: 'RSS', href: '/rss.xml', external: false }
+    { label: 'X', href: 'https://x.com/AnonTokyo44480', external: true, visible: false },
+    {
+      label: '小红书',
+      href: 'https://www.xiaohongshu.com/user/profile/66a9f7b0000000001d021a8d',
+      external: true,
+      visible: false
+    },
+    { label: 'RSS', href: '/rss.xml', external: false, visible: false }
   ] satisfies TulipSocialLink[],
   // 开启 GitHub Discussions 后前往 https://giscus.app 获取 repoId 与 categoryId，改为 enable: true 即可零服务器启用评论
   giscus: {
@@ -78,10 +84,7 @@ export const theme: ThemeUserConfig = {
     year: `© ${new Date().getFullYear()}`,
     links: [],
     credits: false,
-    social: [
-      { icon: 'github', label: 'GitHub', href: 'https://github.com/kaguranananana' },
-      { icon: 'rss', label: 'RSS', href: '/rss.xml' }
-    ]
+    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kaguranananana' }]
   },
 
   content: {

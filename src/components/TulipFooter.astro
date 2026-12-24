@@ -1,5 +1,7 @@
 ---
 import config, { tulip } from '@/site-config'
+
+const visibleSocials = tulip.socials.filter((item) => item.visible !== false)
 ---
 
 <footer class='mt-24 pb-10 pt-8 border-t border-border/80'>
@@ -8,7 +10,7 @@ import config, { tulip } from '@/site-config'
 
     <nav aria-label='Social links' class='flex flex-wrap items-center gap-x-5 gap-y-2'>
       {
-        tulip.socials.map((item) => (
+        visibleSocials.map((item) => (
           <a
             href={item.href}
             target={item.external ? '_blank' : undefined}
